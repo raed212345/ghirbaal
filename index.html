@@ -744,12 +744,16 @@
               </div>
             </div>
 
-            <!-- Cooking Group -->
+            <!-- Exact Dish Selection -->
             <div class="space-y-2">
-              <span class="block text-sm font-bold text-ink">طريقة الطهي:</span>
-              <div class="grid grid-cols-2 gap-2.5">
-                <button type="button" data-feast-group="A" class="feast-group-btn py-2.5 px-3 rounded-2xl border-2 border-olive bg-olive/10 text-olive font-bold text-xs sm:text-sm transition-all">كبسة / بخاري / زربيان / أوزي</button>
-                <button type="button" data-feast-group="B" class="feast-group-btn py-2.5 px-3 rounded-2xl border-2 border-transparent bg-cream text-ink/75 font-bold text-xs sm:text-sm hover:border-olive/30 transition-all">زرب الحطب / مندي الحفرة</button>
+              <span class="block text-sm font-bold text-ink">اختر الطبخة:</span>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <button type="button" data-feast-dish="kabsa" class="feast-dish-btn py-2.5 px-3 rounded-2xl border-2 border-olive bg-olive/10 text-olive font-bold text-xs sm:text-sm transition-all">كبسة غربال</button>
+                <button type="button" data-feast-dish="bukhari" class="feast-dish-btn py-2.5 px-3 rounded-2xl border-2 border-transparent bg-cream text-ink/75 font-bold text-xs sm:text-sm hover:border-olive/30 transition-all">بخاري غربال</button>
+                <button type="button" data-feast-dish="zurbian" class="feast-dish-btn py-2.5 px-3 rounded-2xl border-2 border-transparent bg-cream text-ink/75 font-bold text-xs sm:text-sm hover:border-olive/30 transition-all">زربيان عدني</button>
+                <button type="button" data-feast-dish="ouzi" class="feast-dish-btn py-2.5 px-3 rounded-2xl border-2 border-transparent bg-cream text-ink/75 font-bold text-xs sm:text-sm hover:border-olive/30 transition-all">أوزي غربال</button>
+                <button type="button" data-feast-dish="zarb" class="feast-dish-btn py-2.5 px-3 rounded-2xl border-2 border-transparent bg-cream text-ink/75 font-bold text-xs sm:text-sm hover:border-olive/30 transition-all">زرب الحطب</button>
+                <button type="button" data-feast-dish="mandi" class="feast-dish-btn py-2.5 px-3 rounded-2xl border-2 border-transparent bg-cream text-ink/75 font-bold text-xs sm:text-sm hover:border-olive/30 transition-all">مندي الحفرة</button>
               </div>
             </div>
           </div>
@@ -1109,6 +1113,7 @@
 
       feastGuests: 6,
       feastProtein: 'chicken',
+      feastDishId: 'kabsa',
       feastGroup: 'A',
 
       cart: []
@@ -1469,18 +1474,19 @@
         }
       }
 
-      const grpName = grp === 'A' ? 'كبسة / بخاري / زربيان / أوزي' : 'زرب / مندي';
-      lines.push(`• النمط: ${grpName}`);
+      const dishObj = DISHES.find(d => d.id === state.feastDishId) || DISHES[0];
+      const exactDishName = dishObj.name;
+      lines.push(`• الطبخة المختارة: ${exactDishName}`);
 
-      document.getElementById('feast-rec-title').textContent = title;
+      document.getElementById('feast-rec-title').textContent = `${title} — ${exactDishName}`;
       document.getElementById('feast-rec-breakdown').innerHTML = lines.map(l => `<div>${l}</div>`).join('');
       document.getElementById('feast-total-price').textContent = fmt(total);
 
       state.currentFeast = {
-        id: `feast_${p}_${grp}_${g}`,
-        name: title,
+        id: `feast_${state.feastDishId}_${p}_${g}`,
+        name: `${title} (${exactDishName})`,
         price: total,
-        details: `${g} أشخاص • ${grpName}`
+        details: `${g} أشخاص • ${exactDishName}`
       };
     }
 
@@ -1794,10 +1800,13 @@
           updateFeastCalc();
         });
       });
-      document.querySelectorAll('.feast-group-btn').forEach(btn => {
+      document.querySelectorAll('.feast-dish-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          state.feastGroup = btn.dataset.feastGroup;
-          document.querySelectorAll('.feast-group-btn').forEach(b => {
+          const dId = btn.dataset.feastDish;
+          const dObj = DISHES.find(d => d.id === dId);
+          state.feastDishId = dId;
+          state.feastGroup = dObj ? dObj.group : 'A';
+          document.querySelectorAll('.feast-dish-btn').forEach(b => {
             const active = b === btn;
             b.classList.toggle('border-olive', active);
             b.classList.toggle('bg-olive/10', active);
